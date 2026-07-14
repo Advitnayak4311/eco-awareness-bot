@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Eco Awareness Bot</title>
+
+<style>
+  * { box-sizing: border-box; transition: background 0.4s, color 0.4s; }
+  body {
+    font-family: "Poppins", sans-serif;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: var(--bg);
+    background-size: cover;
+    background-attachment: fixed;
+  }
+
+  :root {
+    --bg: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80') no-repeat center/cover;
+    --text: #000;
+    --card: rgba(255, 255, 255, 0.85);
+  }
+
+  body.light {
+    --bg: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80') no-repeat center/cover;
+    --text: #000;
+    --card: rgba(255,255,255,0.9);
+  }
+
+  body.dark {
+    --bg: url('https://images.unsplash.com/photo-1503264116251-35a269479413?auto=format&fit=crop&w=1600&q=80') no-repeat center/cover;
+    --text: #fff;
+    --card: rgba(34,34,34,0.8);
+  }
+
+  .chat-wrapper {
+    width: 95%;
+    max-width: 750px;
+    height: 80vh;
+    backdrop-filter: blur(15px);
+    background: var(--card);
+    border-radius: 25px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    color: var(--text);
+    overflow: hidden;
+    padding: 20px;
+  }
+
+  .header {
+    text-align: center;
+    font-size: 2em;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+
+  .sub-header {
+    text-align: center;
+    font-size: 0.9em;
+    margin-bottom: 10px;
+    opacity: 0.8;
+  }
+
+  .chat-box {
+    flex: 1;
+    overflow-y: auto;
+    border-radius: 12px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    scroll-behavior: smooth;
+    background: rgba(255,255,255,0.05);
+  }
+
+  .message {
+    margin: 6px 0;
+    padding: 10px 14px;
+    border-radius: 15px;
+    max-width: 80%;
+    line-height: 1.4;
+  }
+
+  .user-message { background: rgba(46, 125, 50, 0.9); align-self: flex-end; color:#fff; }
+  .bot-message { background: rgba(255,255,255,0.2); align-self: flex-start; color: var(--text); }
+
+  .input-area {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+  }
+
+  input {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    font-size: 1em;
+    background: rgba(255,255,255,0.2);
+    color: var(--text);
+  }
+
+  button.send-btn {
+    margin-left: 10px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #00e676;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .control-btn {
+    flex: 1;
+    margin: 5px;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    color: white;
+    background-color: #43a047;
+  }
+  .control-btn:hover { background-color: #2e7d32; }
+
+  select {
+    margin: 5px;
+    padding: 8px;
+    border-radius: 8px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  footer {
+    text-align: center;
+    font-size: 0.9em;
+    margin-top: 8px;
+    color: var(--text);
+  }
+
+  .temp { opacity: 0.7; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: 0.3; } }
+</style>
+</head>
+
+<body class="light">
+  <div class="chat-wrapper">
+    <div class="header">🌿 Eco Awareness Bot</div>
+
+    <div class="chat-box" id="chatBox">
+      <div class="bot-message message">
+        Hi! 🌱 I'm your Eco-Awareness Bot. Ask me about recycling, waste management, or eco-friendly habits!
+      </div>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="Type your question..." />
+      <button class="send-btn" onclick="sendMessage()">Send</button>
+    </div>
+
+    <div class="controls">
+      <select id="themeSelect" onchange="changeTheme(this.value)">
+        <option value="light">🌞 Light</option>
+        <option value="dark">🌙 Dark</option>
+        <option value="system">⚙️ System Default</option>
+      </select>
+      <button class="control-btn" onclick="downloadChat()">⬇️ Download Chat</button>
+      <button class="control-btn" onclick="clearChat()">🧹 Clear Chat</button>
+    </div>
+  </div>
+
+  <footer>© 2025 — Developed for a Greener Tomorrow 🌱</footer>
+
+<script>
+const chatBox=document.getElementById("chatBox");
+const userInput=document.getElementById("userInput");
+let chatHistory=[];
+
+async function sendMessage(){
+  const message=userInput.value.trim();
+  if(!message)return;
+  appendMessage(message,"user-message");
+  chatHistory.push("You: "+message);
+  userInput.value="";
+  appendMessage("Typing...","bot-message",true);
+  try{
+    const res=await fetch("http://localhost:3000/chat", {
+
+
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message})
+    });
+    const data=await res.json();
+    removeTyping();
+    appendMessage(data.text,"bot-message");
+    chatHistory.push("EcoBot: "+data.text);
+  }catch(e){
+    removeTyping();
+    appendMessage("⚠️ Could not connect to AI service.","bot-message");
+  }
+}
+
+function appendMessage(text,cls,isTemp=false){
+  const div=document.createElement("div");
+  div.className=`message ${cls}`;
+  div.innerHTML=`<div>${text}</div>`;
+  if(isTemp)div.classList.add("temp");
+  chatBox.appendChild(div);
+  chatBox.scrollTo({top:chatBox.scrollHeight,behavior:"smooth"});
+}
+function removeTyping(){const t=document.querySelector(".temp");if(t)t.remove();}
+function clearChat(){
+  chatBox.innerHTML='<div class="bot-message message">🧹 Chat cleared! Let\'s start fresh 🌱</div>';
+  chatHistory=[];
+}
+function downloadChat(){
+  const blob=new Blob([chatHistory.join("\n")],{type:"text/plain"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="EcoBot_Chat.txt";a.click();URL.revokeObjectURL(url);
+}
+
+// 🌞 Theme Handler
+const themeSelect=document.getElementById("themeSelect");
+function changeTheme(value){
+  document.body.classList.remove("light","dark");
+  if(value==="system"){
+    const prefersDark=window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.body.classList.add(prefersDark?"dark":"light");
+  } else {
+    document.body.classList.add(value);
+  }
+}
+userInput.addEventListener("keypress",e=>{if(e.key==="Enter")sendMessage();});
+</script>
+</body>
+</html>
