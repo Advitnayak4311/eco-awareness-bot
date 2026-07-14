@@ -2,10 +2,10 @@
   "name": "eco_ai_chatbot",
   "version": "1.0.0",
   "description": "Eco Awareness Chatbot powered by Gemini",
-  "main": "server.js",
+  "main": "api/server.js",
   "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "start": "node api/server.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

@@ -5,6 +5,7 @@ import cors from "cors";
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.use(express.static('public'));
 
 const API_KEY = "AIzaSyBY7cihwevapMIywqwgUN5KvXmPQTZw-7Q";
 const GEMINI_URL =
@@ -113,6 +114,10 @@ app.post("/chat", async (req, res) => {
   }
 });
 
-app.listen(3000, "0.0.0.0", () =>
-  console.log("✅ EcoBot running on all network interfaces!")
-);
+if (process.env.NODE_ENV !== "production") {
+  app.listen(3000, "0.0.0.0", () =>
+    console.log("✅ EcoBot running on all network interfaces!")
+  );
+}
+
+export default app;
